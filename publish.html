@@ -120,7 +120,20 @@
     <label class="form-label">تاريخ النشر</label>
     <input id="publishDate" type="date" class="form-control">
   </div>
+  <div class="col-md-4">
+    <label class="form-label">صورة المقال (اختياري)</label>
+    <input id="articleImage" class="form-control" placeholder="mary-and-jesus.jpg">
+  </div>
 
+  <div class="col-md-4">
+    <label class="form-label">التعليق أسفل الصورة (اختياري)</label>
+    <input id="articleImageCaption" class="form-control">
+  </div>
+
+  <div class="col-md-4">
+    <label class="form-label">مصدر الصورة (اختياري)</label>
+    <input id="articleImageSource" class="form-control">
+  </div>
   <div class="col-md-12">
     <label class="form-label">ملخص البطاقة</label>
     <input id="summary" class="form-control" placeholder="اكتب ملخصاً قصيراً يظهر في البطاقات">
@@ -239,6 +252,9 @@ function generateAll(){
   var author = document.getElementById("author").value.trim();
   var authorPage = document.getElementById("authorPage").value.trim();
   var authorImage = document.getElementById("authorImage").value.trim();
+  var articleImage = document.getElementById("articleImage").value.trim();
+var articleImageCaption = document.getElementById("articleImageCaption").value.trim();
+var articleImageSource = document.getElementById("articleImageSource").value.trim();
   var category = document.getElementById("category").value.trim();
   var contentType = document.getElementById("contentType").value.trim();
   var publishDate = document.getElementById("publishDate").value.trim();
@@ -255,6 +271,21 @@ function generateAll(){
   var paragraphs = makeParagraphs(articleText);
   var subtitleHtml = subtitle ? '<div class="article-subtitle">' + esc(subtitle) + '</div>\n\n' : "";
   var dateHtml = publishDate ? '<p class="text-muted mb-0">تاريخ النشر: ' + esc(publishDate) + '</p>' : "";
+    if(articleImage && !/^[a-zA-Z0-9][a-zA-Z0-9._-]*\.(jpe?g|png|webp|gif|avif)$/i.test(articleImage)){
+    alert("أدخل اسم ملف الصورة مع امتداده، مثل mary-and-jesus.jpg");
+    return;
+  }
+
+  var articleImageHtml = articleImage ? `
+    <figure class="text-center my-4">
+      <img src="${esc(articleImage)}"
+           alt="${esc(articleImageCaption || title)}"
+           class="img-fluid rounded shadow-sm"
+           style="max-width:450px; width:100%; height:auto;">
+      ${articleImageCaption ? `<figcaption class="text-muted mt-2">${esc(articleImageCaption)}</figcaption>` : ""}
+      ${articleImageSource ? `<div class="small text-muted mt-1">المصدر: ${esc(articleImageSource)}</div>` : ""}
+    </figure>
+` : "";
 var scriptEnd = "</scr" + "ipt>";
 
   var articleHtml = `<!doctype html>
@@ -462,7 +493,7 @@ var scriptEnd = "</scr" + "ipt>";
 
 <div class="article-content">
 
-${subtitleHtml}${paragraphs} </div>
+${subtitleHtml}${articleImageHtml}${paragraphs} </div>
 
   </article>
 
@@ -610,8 +641,37 @@ var articlesCard =
   </div>
 </div>`;
 
+  var sectionCard;
 
-  var sectionCard =
+  if(category === "البحوث الإسلامية"){
+
+    sectionCard =
+`<div class="col-md-6">
+  <a href="${fileName}" class="research-card">
+
+    <div class="d-flex align-items-center gap-3 mb-3">
+      <img src="${esc(authorImage)}" alt="${esc(author)}" class="author-thumb">
+
+      <div>
+        <h3 class="h5 fw-bold mb-1">${esc(title)}</h3>
+        <p class="text-muted small mb-0">${esc(author)}</p>
+      </div>
+    </div>
+
+    <span class="category-pill">${esc(category)}</span>
+
+    <p style="line-height:1.9;">
+      ${esc(summary)}
+    </p>
+
+    <span class="btn btn-outline-dark btn-sm">${readWord}</span>
+
+  </a>
+</div>`;
+
+  } else {
+
+    sectionCard =
 `<a href="${fileName}" class="text-decoration-none text-dark">
   <div class="article-card border p-4 mb-3">
 
@@ -634,6 +694,9 @@ var articlesCard =
 
   </div>
 </a>`;
+
+  }
+ 
 var authorCard =
 `<a href="${fileName}" class="text-decoration-none text-dark">
   <div class="article-card border p-4 mb-3">
@@ -773,6 +836,9 @@ function clearAll(){
     document.getElementById("subtitle").value = "";
     document.getElementById("author").value = "";
     document.getElementById("authorPage").value = "";
+    document.getElementById("articleImage").value = "";
+document.getElementById("articleImageCaption").value = "";
+document.getElementById("articleImageSource").value = "";
     document.getElementById("authorImage").value = "";
     document.getElementById("summary").value = "";
     document.getElementById("articleText").value = "";
